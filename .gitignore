@@ -1,0 +1,6 @@
+node_modules/
+shots/
+*.log
+ship-check-report.html
+report.html
+origin.txt
