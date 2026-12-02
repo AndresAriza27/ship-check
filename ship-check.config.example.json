@@ -1,0 +1,11 @@
+{
+  "url": "http://localhost:3000",
+  "productionOrigin": "https://www.your-site.com",
+  "a11y": true,
+  "a11yLimit": 50,
+  "screenshots": "shots",
+  "widths": [360, 1440, 1905],
+  "screenshotLimit": 10,
+  "report": "ship-check-report.html",
+  "strict": false
+}

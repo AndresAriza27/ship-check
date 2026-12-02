@@ -1,0 +1,58 @@
+{
+  "name": "aures-ship-check",
+  "version": "0.1.0",
+  "description": "Check a website before you release it: status codes, canonical, hreflang, robots, sitemap, accessibility and screenshots in one command",
+  "type": "module",
+  "bin": {
+    "ship-check": "bin/ship-check.js"
+  },
+  "exports": {
+    ".": "./src/run.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "action.yml"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check:self": "node bin/ship-check.js --help"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "@axe-core/playwright": ">=4.8",
+    "playwright": ">=1.40"
+  },
+  "peerDependenciesMeta": {
+    "@axe-core/playwright": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "seo",
+    "hreflang",
+    "canonical",
+    "sitemap",
+    "accessibility",
+    "axe",
+    "nextjs",
+    "release",
+    "ci",
+    "cli"
+  ],
+  "author": "Andrés Ariza <hola@auressoftware.com> (https://www.auressoftware.com)",
+  "homepage": "https://github.com/AndresAriza27/ship-check#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AndresAriza27/ship-check.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AndresAriza27/ship-check/issues"
+  },
+  "license": "MIT"
+}

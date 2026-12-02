@@ -1,0 +1,60 @@
+name: ship-check
+description: Check a website before release (status, canonical, hreflang, robots, sitemap, axe). By Aures Software
+author: Aures Software
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  url:
+    description: Site to check, for example a Vercel preview URL
+    required: true
+  production-origin:
+    description: Origin the pages should declare in canonical and hreflang, when url is a preview
+    required: false
+    default: ''
+  routes:
+    description: Path to a file with one route per line. Leave empty to read the sitemap
+    required: false
+    default: ''
+  a11y:
+    description: Run axe accessibility checks in Chromium
+    required: false
+    default: 'false'
+  strict:
+    description: Fail on warnings too
+    required: false
+    default: 'false'
+  report:
+    description: Path for an HTML report (upload it with actions/upload-artifact)
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Install browser tools
+      if: inputs.a11y == 'true'
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm install --no-save --no-audit --no-fund playwright@1 @axe-core/playwright@4
+        npx playwright install --with-deps chromium
+
+    - name: Run ship-check
+      shell: bash
+      env:
+        SC_URL: ${{ inputs.url }}
+        SC_ORIGIN: ${{ inputs.production-origin }}
+        SC_ROUTES: ${{ inputs.routes }}
+        SC_A11Y: ${{ inputs.a11y }}
+        SC_STRICT: ${{ inputs.strict }}
+        SC_REPORT: ${{ inputs.report }}
+      run: |
+        args=("$SC_URL" --format github)
+        [ -n "$SC_ORIGIN" ] && args+=(--production-origin "$SC_ORIGIN")
+        [ -n "$SC_ROUTES" ] && args+=(--routes "$SC_ROUTES")
+        [ "$SC_A11Y" = "true" ] && args+=(--a11y)
+        [ "$SC_STRICT" = "true" ] && args+=(--strict)
+        [ -n "$SC_REPORT" ] && args+=(--report "$SC_REPORT")
+        node "${{ github.action_path }}/bin/ship-check.js" "${args[@]}"
