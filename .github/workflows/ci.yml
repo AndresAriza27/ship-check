@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: node bin/ship-check.js --help
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1 @axe-core/playwright@4
+      - run: npx playwright install --with-deps chromium
+      - name: axe and screenshots against the test site
+        run: |
+          node --input-type=module -e "
+          import { startFixture } from './test/fixture-server.js';
+          const s = await startFixture();
+          console.log(s.origin);
+          setTimeout(() => s.close(), 120000);
+          " > origin.txt &
+          sleep 1
+          ORIGIN=$(head -1 origin.txt)
+          set +e
+          node bin/ship-check.js "$ORIGIN" --a11y --screenshots shots --report report.html
+          code=$?
+          set -e
+          # The test site has deliberate errors, so exit code 1 is the expected result
+          test "$code" = "1"
+          grep -q "a11y/image-alt" report.html
+          ls shots/home@360.png
